@@ -2,13 +2,15 @@
 
 Sherpa-ONNX 是一个基于 ONNX Runtime 的轻量级语音识别和处理工具箱，专注于在本地设备上实现高性能、低延迟的流式与离线语音识别。该项目已完整支持 AX650N 作为推理后端，并可充分利用 NPU 加速能力。得益于此框架的深度适配，目前在 AX650 平台上已经能够完美运行多款业界顶尖的开源大模型——包括用于高精度语音识别（ASR）的 SenseVoice、FireRedASR-ctc ，以及用于轻量级高自然度语音合成（TTS）的 Kokoro 模型。
 
-一、SenseVoice的使用
-1. 获取模型文件
-方式一：手动下载
+## 一、SenseVoice的使用
 
-访问 SenseVoice 模型仓库 进行下载，随后上传到 AI Pyramid 设备。
+### 1. 获取模型文件
 
-方式二：命令行克隆
+**方式一：手动下载**
+
+访问 [SenseVoice 模型仓库](https://huggingface.co/M5Stack/SenseVoiceSmall-axmodel) 进行下载，随后上传到 AI Pyramid 设备。
+
+**方式二：命令行克隆**
 
 如果没有安装git-lfs，则需要
 ```bash
@@ -34,9 +36,11 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 hf download M5Stack/SenseVoiceSmall-axmodel --local-dir /root/SenseVoiceSmall-axmodel
 ```
-1.1 模型文件说明
+
+### 1.1 模型文件说明
+
 克隆完成后，目录结构如下：
-```bash
+```text
 root@ax650:~/SenseVoiceSmall-axmodel# ls -lh
 total 328K
 -rw-r--r-- 1 root root   24 Apr 21 15:31 README.md
@@ -46,26 +50,32 @@ drwxr-xr-x 2 root root 4.0K Apr 21 15:31 test_wavs
 -rw-r--r-- 1 root root 309K Apr 21 15:31 tokens.txt
 root@ax650:~/SenseVoiceSmall-axmodel#
 ```
-2. 下载预编译程序
-下载 Sherpa-ONNX 的预编译二进制文件：
 
-方式一：手动下载
+### 2. 下载预编译程序
 
-访问 Sherpa-ONNX Release 页面 下载。
+下载 [Sherpa-ONNX](https://github.com/k2-fsa/sherpa-onnx) 的预编译二进制文件：
 
-方式二：命令行下载
+**方式一：手动下载**
+
+访问 [Sherpa-ONNX Release](https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.20/sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared.tar.bz2) 页面 下载。
+
+**方式二：命令行下载**
 ```bash
-cd SenseVoiceSmall-axmodel
+cd SenseVoiceSmall-axmodel
 wget https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.20/sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared.tar.bz2
 ```
-2.1 解压文件
+
+### 2.1 解压文件
+
 ```bash
 tar xvf sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared.tar.bz2
 rm sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared.tar.bz2
 ```
-2.2 可执行程序说明
+
+### 2.2 可执行程序说明
+
 解压后的 bin 目录包含多个预编译程序，主要文件如下：
-```bash
+```text
 root@ax650:~/SenseVoiceSmall-axmodel# ls -lh sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/
 total 42M
 -rwxr-xr-x 1 1001 1001 1.8M Dec 17 21:10 sherpa-onnx
@@ -82,12 +92,18 @@ total 42M
 -rwxr-xr-x 1 1001 1001 517K Dec 17 21:10 sherpa-onnx-microphone-offline-speaker-identification
 -rwxr-xr-x 1 1001 1001 1.7M Dec 17 21:10 sherpa-onnx-offline
 ```
-3. 语音识别示例
-3.1 离线文件识别
+
+### 3. 语音识别示例
+
+#### 3.1 离线文件识别
+
 执行以下命令对单个音频文件进行识别：
 ```bash
-root@ax650:~/SenseVoiceSmall-axmodel# ./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-offline --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera test_wavs/en.wav
+./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-offline --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera test_wavs/en.wav
+```
 
+输出结果：
+```text
 /k2-fsa/sherpa-onnx/sherpa-onnx/csrc/parse-options.cc:Read:373 ./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-offline --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera test_wavs/en.wav
 
 OfflineRecognizerConfig(feat_config=FeatureExtractorConfig(sampling_rate=16000, feature_dim=80, low_freq=20, high_freq=-400, dither=0, normalize_samples=True, snip_edges=False), model_config=OfflineModelConfig(transducer=OfflineTransducerModelConfig(encoder_filename="", decoder_filename="", joiner_filename=""), paraformer=OfflineParaformerModelConfig(model=""), nemo_ctc=OfflineNemoEncDecCtcModelConfig(model=""), whisper=OfflineWhisperModelConfig(encoder="", decoder="", language="", task="transcribe", tail_paddings=-1), fire_red_asr=OfflineFireRedAsrModelConfig(encoder="", decoder=""), tdnn=OfflineTdnnModelConfig(model=""), zipformer_ctc=OfflineZipformerCtcModelConfig(model=""), wenet_ctc=OfflineWenetCtcModelConfig(model=""), sense_voice=OfflineSenseVoiceModelConfig(model="ax650/model-10-seconds.axmodel", language="auto", use_itn=False), moonshine=OfflineMoonshineModelConfig(preprocessor="", encoder="", uncached_decoder="", cached_decoder=""), dolphin=OfflineDolphinModelConfig(model=""), canary=OfflineCanaryModelConfig(encoder="", decoder="", src_lang="", tgt_lang="", use_pnc=True), omnilingual=OfflineOmnilingualAsrCtcModelConfig(model=""), telespeech_ctc="", tokens="tokens.txt", num_threads=2, debug=False, provider="axera", model_type="", modeling_unit="cjkchar", bpe_vocab=""), lm_config=OfflineLMConfig(model="", scale=0.5, lodr_scale=0.01, lodr_fst="", lodr_backoff_id=-1), ctc_fst_decoder_config=OfflineCtcFstDecoderConfig(graph="", max_active=3000), decoding_method="greedy_search", max_active_paths=4, hotwords_file="", hotwords_score=1.5, blank_penalty=0, rule_fsts="", rule_fars="", hr=HomophoneReplacerConfig(lexicon="", rule_fsts=""))
@@ -104,21 +120,28 @@ decoding method: greedy_search
 Elapsed seconds: 0.103 s
 Real time factor (RTF): 0.103 / 7.152 = 0.014
 ```
-3.2 带 VAD 的长音频分段识别
+
+#### 3.2 带 VAD 的长音频分段识别
+
 对较长的音频文件进行分段识别需要先获取 VAD（语音活动检测）模型。
 
-获取 VAD 模型
+**获取 VAD 模型**
 ```bash
 wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 ```
-获取测试音频（或使用本地音频文件）
+
+**获取测试音频（或使用本地音频文件）**
 ```bash
 wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/Obama.wav
 ```
-执行长音频识别
-```bash
-root@ax650:~/SenseVoiceSmall-axmodel# ./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-vad-with-offline-asr --silero-vad-model=silero_vad.onnx --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera Obama.wav
 
+**执行长音频识别**
+```bash
+./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-vad-with-offline-asr --silero-vad-model=silero_vad.onnx --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera Obama.wav
+```
+
+输出结果：
+```text
 /k2-fsa/sherpa-onnx/sherpa-onnx/csrc/parse-options.cc:Read:373 ./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-vad-with-offline-asr --silero-vad-model=silero_vad.onnx --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera Obama.wav
 
 VadModelConfig(silero_vad=SileroVadModelConfig(model="silero_vad.onnx", threshold=0.5, min_silence_duration=0.5, min_speech_duration=0.25, max_speech_duration=20, window_size=512, neg_threshold=-1), ten_vad=TenVadModelConfig(model="", threshold=0.5, min_silence_duration=0.5, min_speech_duration=0.25, max_speech_duration=20, window_size=256), sample_rate=16000, num_threads=1, provider="cpu", debug=False)
@@ -191,12 +214,18 @@ decoding method: greedy_search
 Elapsed seconds: 20.909 s
 Real time factor (RTF): 20.909 / 334.234 = 0.063
 ```
-3.3 麦克风实时识别
+
+#### 3.3 麦克风实时识别
+
 AX650 DEMO 可以通过TYPE-C 耳机。
 
 执行以下命令查看系统中可用的音频设备：
 ```bash
-root@ax650:~/SenseVoiceSmall-axmodel# arecord -l
+arecord -l
+```
+
+输出示例：
+```text
 **** List of CAPTURE Hardware Devices ****
 card 0: Loopback [Loopback], device 0: Loopback PCM [Loopback PCM]
   Subdevices: 8/8
@@ -231,9 +260,14 @@ card 2: DSP [Chu2 DSP], device 0: USB Audio [USB Audio]
   Subdevices: 1/1
   Subdevice #0: subdevice #0
 ```
+
 执行以下命令开启麦克风实时识别（请根据实际情况修改麦克风设备名）：
 ```bash
-root@ax650:~/SenseVoiceSmall-axmodel# ./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-vad-alsa-offline-asr --silero-vad-model=silero_vad.onnx --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera plughw:2,0
+./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-vad-alsa-offline-asr --silero-vad-model=silero_vad.onnx --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera plughw:2,0
+```
+
+输出示例：
+```text
 /k2-fsa/sherpa-onnx/sherpa-onnx/csrc/parse-options.cc:Read:373 ./sherpa-onnx-v1.12.20-axera-ax650-linux-aarch64-shared/bin/sherpa-onnx-vad-alsa-offline-asr --silero-vad-model=silero_vad.onnx --sense-voice-model=ax650/model-10-seconds.axmodel --tokens=tokens.txt --provider=axera plughw:2,0
 
 VadModelConfig(silero_vad=SileroVadModelConfig(model="silero_vad.onnx", threshold=0.5, min_silence_duration=0.5, min_speech_duration=0.25, max_speech_duration=20, window_size=512, neg_threshold=-1), ten_vad=TenVadModelConfig(model="", threshold=0.5, min_silence_duration=0.5, min_speech_duration=0.25, max_speech_duration=20, window_size=256), sample_rate=16000, num_threads=1, provider="cpu", debug=False)
@@ -249,8 +283,11 @@ Started. Please speak
 ^C
 Caught Ctrl + C. Exiting...
 ```
-二、FireRedASR 使用
-1. 获取模型
+
+## 二、FireRedASR 使用
+
+### 1. 获取模型
+
 同样的，先下载模型
 ```bash
 export HF_ENDPOINT=https://hf-mirror.com
@@ -261,12 +298,16 @@ hf download Abandon-ht/FireRedASR2.axera --local-dir /root/FireRedASR2.axera
 ```bash
 tar xvf build-axera-linux-aarch64-ax650.tar.gz
 ```
-2. 运行识别
-运行结果如下：
+
+### 2. 运行识别
+
+运行命令：
 ```bash
-root@ax650:~/FireRedASR2.axera# ./install/bin/sherpa-onnx-vad-with-offline-asr  --provider=axera --num-threads=8   --silero-vad-model=./silero_vad.onnx   --fire-red-asr-ctc=./model.npu.axmodel   --tokens=./tokens.txt   ./lei-jun-test.wav
+./install/bin/sherpa-onnx-vad-with-offline-asr  --provider=axera --num-threads=8   --silero-vad-model=./silero_vad.onnx   --fire-red-asr-ctc=./model.npu.axmodel   --tokens=./tokens.txt   ./lei-jun-test.wav
+```
 
-
+运行结果如下：
+```text
 /home/m5stack/Workspace/kaldi/sherpa-onnx/sherpa-onnx/csrc/parse-options.cc:Read:373 ./install/bin/sherpa-onnx-vad-with-offline-asr --provider=axera --num-threads=8 --silero-vad-model=./silero_vad.onnx --fire-red-asr-ctc=./model.npu.axmodel --tokens=./tokens.txt ./lei-jun-test.wav
 
 VadModelConfig(silero_vad=SileroVadModelConfig(model="./silero_vad.onnx", threshold=0.5, min_silence_duration=0.5, min_speech_duration=0.25, max_speech_duration=20, window_size=512, neg_threshold=-1), ten_vad=TenVadModelConfig(model="", threshold=0.5, min_silence_duration=0.5, min_speech_duration=0.25, max_speech_duration=20, window_size=256), sample_rate=16000, num_threads=1, provider="cpu", debug=False)
@@ -332,43 +373,64 @@ decoding method: greedy_search
 Elapsed seconds: 22.233 s
 Real time factor (RTF): 22.233 / 272.398 = 0.082
 ```
-三、Kokoro TTS使用
-1.  获取模型文件
+
+## 三、Kokoro TTS使用
+
+### 1. 获取模型文件
+
 目前AX650支持kokoro-multi-lang-v1_0和kokoro-multi-lang-v1_1。
 
-详细文档链接参考：https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html 和 https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html 。
+详细文档链接参考：https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html 和 https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html 。
 
 主要区别点在于v1_0 有 53 个说话人，v1_1 有 103 个说话人。v1_1 偏中文音色池，v1_0 保留了美式/英式/西语/法语/印地语/意大利语/日语/葡萄牙语/中文音色。
 
 kokoro-multi-lang-v1_0 下载地址：
-```bash
 https://huggingface.co/M5Stack/kokoro-multi-lang-v1_0-axmodel
-```
+
 kokoro-multi-lang-v1_1 下载地址：
-
 https://huggingface.co/M5Stack/kokoro-multi-lang-v1_1-axmodel
-2. 下载可执行文件
+
+### 2. 下载可执行文件
+
+```bash
 wget https://github.com/Abandon-ht/sherpa-onnx/releases/download/axera/build.tar.gz
-下载完成之前解压。
+```
 
+下载完成后解压。
 
-
-查看目录
-
+查看目录：
+```text
 root@ax650:~/kokora-ax650# ls -lh
 total 59M
 drwxrwxr-x 6 axera axera 4.0K Apr 24 11:07 build
 -rw-r--r-- 1 root  root   59M Apr 24 15:34 build.tar.gz
 drwxr-xr-x 4 axera axera 4.0K Apr 24 11:07 kokoro-multi-lang-v1_0
 drwxr-xr-x 8 root  root  4.0K Apr 24 16:44 kokoro-multi-lang-v1_1-axmodel
-3. 生成TTS
+```
+
+### 3. 生成TTS
+
 kokoro-multi-lang-v1_0和kokoro-multi-lang-v1_1 使用模型不一样，所以命令有所区别，可以参考以下命令进行修改。
 
-kokoro-multi-lang-v1_0命令：
+**kokoro-multi-lang-v1_0命令：**
 
-build/bin/sherpa-onnx-offline-tts    --num-threads=8    --provider=axera    --kokoro-model=./kokoro-multi-lang-v1_0/encoder_token_128.axmodel,./kokoro-multi-lang-v1_0/duration_predictor.onnx,./kokoro-multi-lang-v1_0/text_encoder_token_128_frame_198.axmodel,./kokoro-multi-lang-v1_0/f0n_shared_frame_198.axmodel,./kokoro-multi-lang-v1_0/f0n_head_frame_198.axmodel,./kokoro-multi-lang-v1_0/decoder_front_198.axmodel,./kokoro-multi-lang-v1_0/vocoder_core_396.axmodel,./kokoro-multi-lang-v1_0/vocoder_tail.onnx    --kokoro-voices=./kokoro-multi-lang-v1_0/voices.bin    --kokoro-tokens=./kokoro-multi-lang-v1_0/tokens.txt    --kokoro-data-dir=./kokoro-multi-lang-v1_0/espeak-ng-data    --kokoro-lexicon=./kokoro-multi-lang-v1_0/lexicon-us-en.txt,./kokoro-multi-lang-v1_0/lexicon-zh.txt    --tts-rule-fsts=./kokoro-multi-lang-v1_0/date-zh.fst,./kokoro-multi-lang-v1_0/number-zh.fst    --sid=1    --output-filename="./kokoro-1.0-sid-1-en.wav"    "你好吗？Friends fell out often because life was changing so fast. The easiest thing in the world was to lose touch with someone."
+```bash
+build/bin/sherpa-onnx-offline-tts \
+    --num-threads=8 \
+    --provider=axera \
+    --kokoro-model=./kokoro-multi-lang-v1_0/encoder_token_128.axmodel,./kokoro-multi-lang-v1_0/duration_predictor.onnx,./kokoro-multi-lang-v1_0/text_encoder_token_128_frame_198.axmodel,./kokoro-multi-lang-v1_0/f0n_shared_frame_198.axmodel,./kokoro-multi-lang-v1_0/f0n_head_frame_198.axmodel,./kokoro-multi-lang-v1_0/decoder_front_198.axmodel,./kokoro-multi-lang-v1_0/vocoder_core_396.axmodel,./kokoro-multi-lang-v1_0/vocoder_tail.onnx \
+    --kokoro-voices=./kokoro-multi-lang-v1_0/voices.bin \
+    --kokoro-tokens=./kokoro-multi-lang-v1_0/tokens.txt \
+    --kokoro-data-dir=./kokoro-multi-lang-v1_0/espeak-ng-data \
+    --kokoro-lexicon=./kokoro-multi-lang-v1_0/lexicon-us-en.txt,./kokoro-multi-lang-v1_0/lexicon-zh.txt \
+    --tts-rule-fsts=./kokoro-multi-lang-v1_0/date-zh.fst,./kokoro-multi-lang-v1_0/number-zh.fst \
+    --sid=1 \
+    --output-filename="./kokoro-1.0-sid-1-en.wav" \
+    "你好吗？Friends fell out often because life was changing so fast. The easiest thing in the world was to lose touch with someone."
+```
+
 输出为：
-
+```text
 sample=23745, progress=0.333333
 sample=90039, progress=0.666667
 sample=87278, progress=1.000000
@@ -378,14 +440,24 @@ Audio duration: 8.378 s
 Real-time factor (RTF): 1.700/8.378 = 0.203
 The text is: 你好吗？Friends fell out often because life was changing so fast. The easiest thing in the world was to lose touch with someone.. Speaker ID: 1
 Saved to ./kokoro-1.0-sid-1-en.wav successfully!
+```
 
+**kokoro-multi-lang-v1_1命令：**
 
+```bash
+build/bin/sherpa-onnx-offline-tts \
+    --provider=axera \
+    --num-threads=8 \
+    --kokoro-model=./kokoro-multi-lang-v1_1-axmodel/ax650/encoder_token_256.axmodel,./kokoro-multi-lang-v1_1-axmodel/onnx/duration_predictor.onnx,./kokoro-multi-lang-v1_1-axmodel/ax650/text_encoder_token_256_frame_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/f0n_shared_frame_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/f0n_head_frame_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/decoder_front_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/vocoder_core.axmodel,./kokoro-multi-lang-v1_1-axmodel/onnx/vocoder_tail.onnx \
+    --kokoro-voices=./kokoro-multi-lang-v1_1-axmodel/voices.bin \
+    --kokoro-tokens=./kokoro-multi-lang-v1_1-axmodel/tokens.txt \
+    --kokoro-data-dir=./kokoro-multi-lang-v1_1-axmodel/espeak-ng-data \
+    --kokoro-lexicon=./kokoro-multi-lang-v1_1-axmodel/lexicon-us-en.txt,./kokoro-multi-lang-v1_1-axmodel/lexicon-zh.txt \
+    --tts-rule-fsts=./kokoro-multi-lang-v1_1-axmodel/date-zh.fst,./kokoro-multi-lang-v1_1-axmodel/number-zh.fst \
+    --sid=1 \
+    --speed=1.2 \
+    --output-filename=./kokoro-v1_1-ax650-sid-1.wav \
+    "你好吗？Friends fell out often because life was changing so fast. The easiest thing in the world was to lose touch with someone."
+```
 
-
-kokoro-multi-lang-v1_1命令：
-
-build/bin/sherpa-onnx-offline-tts --provider=axera --num-threads=8 --kokoro-model=./kokoro-multi-lang-v1_1-axmodel/ax650/encoder_token_256.axmodel,./kokoro-multi-lang-v1_1-axmodel/onnx/duration_predictor.onnx,./kokoro-multi-lang-v1_1-axmodel/ax650/text_encoder_token_256_frame_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/f0n_shared_frame_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/f0n_head_frame_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/decoder_front_396.axmodel,./kokoro-multi-lang-v1_1-axmodel/ax650/vocoder_core.axmodel,./kokoro-multi-lang-v1_1-axmodel/onnx/vocoder_tail.onnx --kokoro-voices=./kokoro-multi-lang-v1_1-axmodel/voices.bin --kokoro-tokens=./kokoro-multi-lang-v1_1-axmodel/tokens.txt --kokoro-data-dir=./kokoro-multi-lang-v1_1-axmodel/espeak-ng-data --kokoro-lexicon=./kokoro-multi-lang-v1_1-axmodel/lexicon-us-en.txt,./kokoro-multi-lang-v1_1-axmodel/lexicon-zh.txt --tts-rule-fsts=./kokoro-multi-lang-v1_1-axmodel/date-zh.fst,./kokoro-multi-lang-v1_1-axmodel/number-zh.fst --sid=1--speed=1.2 --output-filename=./kokoro-v1_1-ax650-sid-1.wav "你好吗？Friends fell out often because life was changing so fast. The easiest thing in the world was to lose touch with someone."
-如果更换音色，可参考https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html 和 https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html 中的音色id，在修改命令中的sid即可。
-
-
-
+如果更换音色，可参考 https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_0.html 和 https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html 中的音色id，再修改命令中的sid即可。
